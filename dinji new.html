@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>頂髻精舍</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --paper:#F2EDE3;--paper-deep:#E7DECF;--ink:#2E2A24;--ink-soft:#6B6356;
+    --clay:#9C5B3B;--gold:#B89055;--line:#D8CDB9;--line2:rgba(46,42,36,.12);
+    --serif:"Noto Serif TC",serif;--sans:"Noto Sans TC",sans-serif;--nav-h:64px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{font-family:var(--sans);color:var(--ink);background:var(--paper);
+    line-height:1.75;letter-spacing:.02em;
+    padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));overflow-x:hidden;}
+  .brand{text-align:center;padding:34px 24px 26px;}
+  .brand .seal{display:inline-flex;align-items:center;justify-content:center;
+    width:54px;height:54px;margin-bottom:14px;border:1.5px solid var(--gold);
+    border-radius:50%;font-family:var(--serif);font-size:24px;color:var(--clay);overflow:hidden;}
+  .brand .seal img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;}
+  .brand h1{font-family:var(--serif);font-weight:500;font-size:34px;
+    letter-spacing:.32em;text-indent:.32em;color:var(--ink);}
+  .page{display:none;animation:fade .45s ease;}
+  .page.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .wrap{max-width:560px;margin:0 auto;padding:0 24px 48px;}
+  .eyebrow{display:flex;align-items:center;gap:12px;font-family:var(--serif);
+    font-size:20px;letter-spacing:.18em;color:var(--ink);margin:8px 0 22px;}
+  .eyebrow::before{content:"";width:22px;height:1.5px;background:var(--clay);}
+  .contact-list{list-style:none;}
+  .contact-list li{display:flex;align-items:flex-start;gap:16px;padding:18px 4px;border-bottom:1px solid var(--line2);}
+  .contact-list li:last-child{border-bottom:none;}
+  .ico{flex:0 0 22px;margin-top:3px;color:var(--clay);}
+  .ico svg{width:22px;height:22px;display:block;}
+  .c-label{font-size:12px;letter-spacing:.2em;color:var(--ink-soft);margin-bottom:2px;}
+  .c-val{font-size:16px;color:var(--ink);text-decoration:none;word-break:break-word;}
+  a.c-val:active{color:var(--clay);}
+  .line-btn{display:inline-flex;align-items:center;gap:8px;margin-top:4px;
+    padding:9px 18px;border-radius:999px;background:#06C755;color:#fff;
+    text-decoration:none;font-size:14px;letter-spacing:.08em;font-weight:500;}
+  .line-btn svg{width:18px;height:18px;}
+  .featured{background:var(--paper-deep);border:1px solid var(--line);border-radius:2px;
+    padding:26px 24px;position:relative;margin-bottom:26px;}
+  .featured::before{content:"最新";position:absolute;top:-11px;left:20px;
+    background:var(--clay);color:var(--paper);font-family:var(--serif);
+    font-size:12px;letter-spacing:.2em;padding:2px 12px;border-radius:2px;}
+  .post-date{font-family:var(--serif);font-size:13px;letter-spacing:.14em;color:var(--clay);margin-bottom:10px;}
+  .post-body{font-size:16px;color:var(--ink);white-space:pre-wrap;word-break:break-word;font-weight:300;}
+  .featured .post-body{font-size:17px;}
+  .past-toggle{display:block;width:100%;text-align:center;background:none;
+    border:1px solid var(--line);border-radius:2px;padding:12px;cursor:pointer;
+    font-family:var(--serif);font-size:14px;letter-spacing:.18em;color:var(--ink-soft);margin-top:6px;}
+  .past-toggle:active{color:var(--clay);}
+  .past-list{margin-top:20px;display:none;}
+  .past-list.open{display:block;}
+  .past-item{padding:20px 0;border-bottom:1px solid var(--line2);}
+  .past-item:last-child{border-bottom:none;}
+  .empty{color:var(--ink-soft);font-family:var(--serif);text-align:center;padding:30px 0;line-height:1.9;}
+  .admin-panel{display:none;background:#fff;border:1px dashed var(--clay);border-radius:2px;padding:18px;margin-bottom:26px;}
+  .admin-panel.show{display:block;}
+  .admin-panel h4{font-family:var(--serif);font-size:15px;letter-spacing:.1em;margin-bottom:4px;color:var(--clay);}
+  .admin-panel .hint{font-size:12px;color:var(--ink-soft);margin-bottom:12px;}
+  .admin-panel label{display:block;font-size:12px;letter-spacing:.12em;color:var(--ink-soft);margin:12px 0 4px;}
+  .admin-panel input,.admin-panel textarea{width:100%;border:1px solid var(--line);border-radius:2px;
+    padding:10px;font-family:var(--sans);font-size:15px;line-height:1.7;resize:vertical;color:var(--ink);background:#fff;}
+  .admin-panel textarea{min-height:90px;}
+  .admin-panel textarea.tall{min-height:140px;}
+  .btn{background:var(--clay);color:#fff;border:none;border-radius:2px;padding:11px 26px;
+    font-family:var(--sans);font-size:14px;letter-spacing:.15em;cursor:pointer;}
+  .btn:disabled{opacity:.5;}
+  .btn-sm{padding:7px 14px;font-size:12px;}
+  .row{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap;}
+  .status{font-size:13px;color:var(--ink-soft);}
+  .admin-del{background:none;border:none;color:var(--ink-soft);font-size:12px;cursor:pointer;
+    margin-top:8px;letter-spacing:.1em;text-decoration:underline;padding:0;}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .grid figure{margin:0;aspect-ratio:1/1;background:var(--paper-deep);border:1px solid var(--line);
+    border-radius:2px;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;}
+  .grid figure img{width:100%;height:100%;object-fit:cover;display:block;}
+  .photo-del{position:absolute;top:6px;right:6px;background:rgba(46,42,36,.75);color:#fff;border:none;
+    border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;line-height:1;}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:40;
+    height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+    background:rgba(242,237,227,.94);backdrop-filter:saturate(140%) blur(10px);
+    -webkit-backdrop-filter:saturate(140%) blur(10px);border-top:1px solid var(--line);display:flex;}
+  nav button{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:3px;color:var(--ink-soft);
+    font-family:var(--sans);font-size:11px;letter-spacing:.12em;transition:color .2s;padding-top:4px;}
+  nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.4;}
+  nav button.active{color:var(--clay);}
+  .dot{width:4px;height:4px;border-radius:50%;background:var(--clay);opacity:0;transition:opacity .2s;}
+  nav button.active .dot{opacity:1;}
+  @media (prefers-reduced-motion:reduce){.page{animation:none;}html{scroll-behavior:auto;}}
+  :focus-visible{outline:2px solid var(--clay);outline-offset:3px;}
+</style>
+</head>
+<body>
+
+<header class="brand">
+  <div class="seal" id="seal">頂</div>
+  <h1>頂髻精舍</h1>
+</header>
+
+<!-- ===== 聯絡資訊 ===== -->
+<section class="page" id="home">
+  <div class="wrap">
+
+    <div class="admin-panel" id="admin-settings">
+      <h4>編輯聯絡資訊</h4>
+      <div class="hint">修改後按「儲存」。一般訪客看不到此區。</div>
+      <label>大頭貼照片</label>
+      <div class="row">
+        <button class="btn btn-sm" id="up-profile">上傳照片</button>
+        <span class="status" id="profile-status"></span>
+      </div>
+      <label>電話</label>
+      <input id="f-phone" placeholder="例：02-1234-5678">
+      <label>地址</label>
+      <input id="f-address" placeholder="例：台北市…">
+      <label>LINE 官方帳號 ID（含 @）</label>
+      <input id="f-line" placeholder="例：@youraccount">
+      <div class="row">
+        <button class="btn" id="save-settings">儲　存</button>
+        <span class="status" id="settings-status"></span>
+      </div>
+    </div>
+
+    <div class="eyebrow">聯絡資訊</div>
+    <ul class="contact-list">
+      <li>
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8.1 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.4c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/></svg></span>
+        <span><div class="c-label">電話</div><a class="c-val" id="c-phone" href="#">〔電話〕</a></span>
+      </li>
+      <li>
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+        <span><div class="c-label">地址</div><a class="c-val" id="c-address" href="#" target="_blank" rel="noopener">〔地址〕</a></span>
+      </li>
+      <li>
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.3 9 9 0 0 1-3.3-.6L3 21l1.8-4.4A8 8 0 0 1 3 11.5C3 7 7 3.5 12 3.5s9 3.6 9 8z"/></svg></span>
+        <span><div class="c-label">官方帳號</div>
+          <a class="line-btn" id="c-line" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.07.7.2.8.5.07.27 0 .68 0 .95l-.13.8c-.04.24-.2.94.82.5 1-.42 5.5-3.2 7.5-5.5C20.6 14.4 22 12.9 22 11c0-4.4-4.5-8-10-8z"/></svg>加入好友
+          </a>
+        </span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 最新法訊 ===== -->
+<section class="page active" id="news">
+  <div class="wrap">
+    <div class="eyebrow">最新法訊</div>
+    <div class="admin-panel" id="admin-news">
+      <h4>發佈新法訊</h4>
+      <div class="hint">貼上內容（含表情符號），按發佈即可。</div>
+      <textarea id="admin-text" class="tall" placeholder="在此貼上法訊內容…"></textarea>
+      <div class="row">
+        <button class="btn" id="admin-post">發　佈</button>
+        <span class="status" id="admin-status"></span>
+      </div>
+    </div>
+    <div id="feed"><div class="empty">載入中…</div></div>
+  </div>
+</section>
+
+<!-- ===== 活動相簿 ===== -->
+<section class="page" id="album">
+  <div class="wrap">
+    <div class="eyebrow">活動相簿</div>
+    <div class="admin-panel" id="admin-album">
+      <h4>管理相簿</h4>
+      <div class="hint">上傳活動照片，會即時顯示於下方。</div>
+      <div class="row">
+        <button class="btn" id="up-album">上傳照片</button>
+        <span class="status" id="album-status"></span>
+      </div>
+    </div>
+    <div class="grid" id="grid"><div class="empty" style="grid-column:1/-1;">載入中…</div></div>
+  </div>
+</section>
+
+<input type="file" id="file-profile" accept="image/*" style="display:none;">
+<input type="file" id="file-album" accept="image/*" multiple style="display:none;">
+
+<nav>
+  <button class="active" data-target="news"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>法訊</span><span class="dot"></span></button>
+  <button data-target="album"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="9" cy="9" r="1.3"/></svg><span>相簿</span><span class="dot"></span></button>
+  <button data-target="home"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.4 2.6 1.4 3.3.2 4.7L8.1 9.6a16 16 0 0 0 6 6l1.2-1.2c1.4-1.2 2.1-.2 4.7.2a2 2 0 0 1 1.7 2z"/></svg><span>聯絡</span><span class="dot"></span></button>
+</nav>
+
+<script>
+/* ============================================================
+   設定區
+   ============================================================ */
+const SUPABASE_URL  = "https://vaoozkuttuvsbdwylirn.supabase.co";
+const SUPABASE_KEY  = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZhb296a3V0dHV2c2Jkd3lsaXJuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxMDM0NDIsImV4cCI6MjA5NzY3OTQ0Mn0.Dm0mwpcq5NyWXdrhTEm6q9QyI5tczBhcTu2ZtxvtS58";
+const ADMIN_SECRET  = "maggie-k7q3xm9w";
+const BUCKET        = "media";
+/* ============================================================ */
+
+const params = new URLSearchParams(location.search);
+const isAdmin = params.get("admin") === ADMIN_SECRET && ADMIN_SECRET !== "CHANGE_THIS_SECRET";
+
+let sb = null;
+const configured = SUPABASE_URL.startsWith("http") && !SUPABASE_KEY.startsWith("PASTE");
+if (configured) { sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
+
+function esc(s){ const t=document.createElement("div"); t.textContent=s; return t.innerHTML; }
+function fmtDate(iso){
+  const d=new Date(iso);
+  return d.getFullYear()+"．"+String(d.getMonth()+1).padStart(2,"0")+"．"+String(d.getDate()).padStart(2,"0");
+}
+
+/* ---------- 設定 ---------- */
+let settings = {};
+async function loadSettings(){
+  if(!configured) return;
+  const { data } = await sb.from("settings").select("*").eq("id",1).maybeSingle();
+  settings = data || {};
+  applySettings();
+}
+function applySettings(){
+  const seal=document.getElementById("seal");
+  if(settings.profile_photo){ seal.innerHTML='<img src="'+settings.profile_photo+'" alt="頂髻精舍">'; }
+  const phone=document.getElementById("c-phone");
+  if(settings.phone){ phone.textContent=settings.phone; phone.href="tel:"+settings.phone.replace(/[^0-9+]/g,""); }
+  const addr=document.getElementById("c-address");
+  if(settings.address){ addr.textContent=settings.address; addr.href="https://maps.google.com/?q="+encodeURIComponent(settings.address); }
+  const line=document.getElementById("c-line");
+  if(settings.line_id){ line.href="https://line.me/R/ti/p/"+settings.line_id; }
+  if(isAdmin){
+    document.getElementById("f-phone").value=settings.phone||"";
+    document.getElementById("f-address").value=settings.address||"";
+    document.getElementById("f-line").value=settings.line_id||"";
+  }
+}
+
+/* ---------- 法訊 ---------- */
+async function loadFeed(){
+  const feed=document.getElementById("feed");
+  if(!configured){ feed.innerHTML='<div class="empty">尚未連結資料庫。</div>'; return; }
+  const { data, error }=await sb.from("posts").select("*").order("created_at",{ascending:false});
+  if(error){ feed.innerHTML='<div class="empty">載入失敗。</div>'; console.error(error); return; }
+  if(!data||!data.length){ feed.innerHTML='<div class="empty">目前尚無法訊。</div>'; return; }
+  const newest=data[0], rest=data.slice(1);
+  let html='<div class="featured"><div class="post-date">'+fmtDate(newest.created_at)+'</div>'
+    +'<div class="post-body">'+esc(newest.body)+'</div>'
+    +(isAdmin?'<button class="admin-del" data-id="'+newest.id+'">刪除此則</button>':'')+'</div>';
+  if(rest.length){
+    html+='<button class="past-toggle" id="past-toggle">往期法訊（'+rest.length+'）</button><div class="past-list" id="past-list">';
+    for(const p of rest){
+      html+='<div class="past-item"><div class="post-date">'+fmtDate(p.created_at)+'</div>'
+        +'<div class="post-body">'+esc(p.body)+'</div>'
+        +(isAdmin?'<button class="admin-del" data-id="'+p.id+'">刪除此則</button>':'')+'</div>';
+    }
+    html+='</div>';
+  }
+  feed.innerHTML=html;
+  const t=document.getElementById("past-toggle");
+  if(t) t.addEventListener("click",function(){document.getElementById("past-list").classList.toggle("open");});
+  if(isAdmin){
+    feed.querySelectorAll(".admin-del").forEach(function(b){
+      b.addEventListener("click",async function(){
+        if(!confirm("確定刪除這則法訊？"))return;
+        const {error}=await sb.from("posts").delete().eq("id",b.dataset.id);
+        if(error){alert("刪除失敗");console.error(error);return;}
+        loadFeed();
+      });
+    });
+  }
+}
+
+/* ---------- 相簿 ---------- */
+async function loadAlbum(){
+  const grid=document.getElementById("grid");
+  if(!configured){ grid.innerHTML='<div class="empty" style="grid-column:1/-1;">尚未連結資料庫。</div>'; return; }
+  const { data, error }=await sb.from("photos").select("*").order("created_at",{ascending:false});
+  if(error){ grid.innerHTML='<div class="empty" style="grid-column:1/-1;">載入失敗。</div>'; console.error(error); return; }
+  if(!data||!data.length){ grid.innerHTML='<div class="empty" style="grid-column:1/-1;">目前尚無照片。</div>'; return; }
+  grid.innerHTML=data.map(function(p){
+    return '<figure><img src="'+p.url+'" alt="" loading="lazy">'
+      +(isAdmin?'<button class="photo-del" data-id="'+p.id+'" data-path="'+(p.path||"")+'">×</button>':'')
+      +'</figure>';
+  }).join("");
+  if(isAdmin){
+    grid.querySelectorAll(".photo-del").forEach(function(b){
+      b.addEventListener("click",async function(){
+        if(!confirm("刪除這張照片？"))return;
+        if(b.dataset.path){ await sb.storage.from(BUCKET).remove([b.dataset.path]); }
+        await sb.from("photos").delete().eq("id",b.dataset.id);
+        loadAlbum();
+      });
+    });
+  }
+}
+
+/* ---------- 上傳輔助 ---------- */
+async function uploadFile(file){
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
+  const path="img_"+Date.now()+"_"+Math.random().toString(36).slice(2,7)+"."+ext;
+  const { error }=await sb.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false});
+  if(error) throw error;
+  const { data }=sb.storage.from(BUCKET).getPublicUrl(path);
+  return { url:data.publicUrl, path:path };
+}
+
+/* ---------- 管理者功能 ---------- */
+if(isAdmin && configured){
+  document.getElementById("admin-settings").classList.add("show");
+  document.getElementById("admin-news").classList.add("show");
+  document.getElementById("admin-album").classList.add("show");
+
+  (function(){
+    const btn=document.getElementById("admin-post"),txt=document.getElementById("admin-text"),st=document.getElementById("admin-status");
+    btn.addEventListener("click",async function(){
+      const body=txt.value.trim();
+      if(!body){st.textContent="內容不可空白";return;}
+      btn.disabled=true;st.textContent="發佈中…";
+      const {error}=await sb.from("posts").insert({body:body});
+      if(error){st.textContent="發佈失敗";console.error(error);btn.disabled=false;return;}
+      txt.value="";st.textContent="已發佈 ✓";btn.disabled=false;loadFeed();
+      setTimeout(function(){st.textContent="";},2500);
+    });
+  })();
+
+  (function(){
+    const btn=document.getElementById("save-settings"),st=document.getElementById("settings-status");
+    btn.addEventListener("click",async function(){
+      btn.disabled=true;st.textContent="儲存中…";
+      const payload={
+        id:1,
+        phone:document.getElementById("f-phone").value.trim(),
+        address:document.getElementById("f-address").value.trim(),
+        line_id:document.getElementById("f-line").value.trim(),
+        profile_photo:settings.profile_photo||null
+      };
+      const {error}=await sb.from("settings").upsert(payload);
+      if(error){st.textContent="儲存失敗";console.error(error);btn.disabled=false;return;}
+      settings=payload;applySettings();st.textContent="已儲存 ✓";btn.disabled=false;
+      setTimeout(function(){st.textContent="";},2500);
+    });
+  })();
+
+  (function(){
+    const trigger=document.getElementById("up-profile"),input=document.getElementById("file-profile"),st=document.getElementById("profile-status");
+    trigger.addEventListener("click",function(){input.click();});
+    input.addEventListener("change",async function(){
+      if(!input.files.length)return;
+      st.textContent="上傳中…";
+      try{
+        const r=await uploadFile(input.files[0]);
+        settings.profile_photo=r.url;
+        await sb.from("settings").upsert({id:1,profile_photo:r.url,
+          phone:document.getElementById("f-phone").value.trim(),
+          address:document.getElementById("f-address").value.trim(),
+          line_id:document.getElementById("f-line").value.trim()});
+        applySettings();st.textContent="已更新 ✓";
+      }catch(e){st.textContent="上傳失敗";console.error(e);}
+      input.value="";setTimeout(function(){st.textContent="";},2500);
+    });
+  })();
+
+  (function(){
+    const trigger=document.getElementById("up-album"),input=document.getElementById("file-album"),st=document.getElementById("album-status");
+    trigger.addEventListener("click",function(){input.click();});
+    input.addEventListener("change",async function(){
+      if(!input.files.length)return;
+      const files=Array.from(input.files);
+      let done=0;st.textContent="上傳中… 0/"+files.length;
+      for(const f of files){
+        try{
+          const r=await uploadFile(f);
+          await sb.from("photos").insert({url:r.url,path:r.path});
+        }catch(e){console.error(e);}
+        done++;st.textContent="上傳中… "+done+"/"+files.length;
+      }
+      st.textContent="完成 ✓";input.value="";loadAlbum();
+      setTimeout(function(){st.textContent="";},2500);
+    });
+  })();
+}
+
+/* ---------- 分頁 ---------- */
+const pages=document.querySelectorAll(".page");
+const navbtns=document.querySelectorAll("nav button");
+navbtns.forEach(function(b){
+  b.addEventListener("click",function(){
+    pages.forEach(function(p){p.classList.toggle("active",p.id===b.dataset.target);});
+    navbtns.forEach(function(x){x.classList.remove("active");});
+    b.classList.add("active");window.scrollTo({top:0});
+  });
+});
+
+/* ---------- 啟動 ---------- */
+loadSettings();
+loadFeed();
+loadAlbum();
+</script>
+</body>
+</html>
